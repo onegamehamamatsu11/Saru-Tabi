@@ -1,0 +1,6 @@
+/* HoujuNoSaru 1.9-precinct: 16:9, native device pixel ratio */
+html,body{margin:0!important;width:100%;height:100%;overflow:hidden!important;background:#000!important;overscroll-behavior:none;}
+[id="unity-container"]{position:fixed!important;top:var(--houju-top,50%)!important;left:var(--houju-left,50%)!important;transform:translate(-50%,-50%)!important;width:var(--houju-w,min(100vw,177.7778vh))!important;height:var(--houju-h,min(56.25vw,100vh))!important;box-sizing:border-box;}
+[id="unity-fullscreen-container"]{width:100%!important;height:100%!important;}
+[id="unity-canvas"]{display:block!important;width:100%!important;height:100%!important;touch-action:none;background:#000!important;}
+[id="unity-footer"]{display:none!important;}
