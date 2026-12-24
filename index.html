@@ -1,542 +1,137 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-
+<html lang="en-us">
+  <head>
     <meta charset="utf-8">
-
-    <meta http-equiv="Content-Type"
-          content="text/html; charset=utf-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | さるたび～宝珠を求めて～</title>
-
-    <link rel="shortcut icon"
-          href="TemplateData/favicon.ico">
-
-    <link rel="stylesheet"
-          href="TemplateData/style.css">
-
-    <!-- HOUJU-SCREEN:BEGIN -->
-
-    <link rel="stylesheet"
-          href="TemplateData/houju-screen.css">
-
-    <script defer
-            src="TemplateData/houju-screen.js"></script>
-
-    <!-- HOUJU-SCREEN:END -->
-
-    <style>
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-
-            position: fixed;
-            inset: 0;
-
-            width: 100%;
-            height: 100%;
-
-            margin: 0;
-            padding: 0;
-
-            overflow: hidden;
-            overscroll-behavior: none;
-
-            background: #000000;
-        }
-
-        #unity-container,
-        #unity-container.unity-desktop,
-        #unity-container.unity-mobile {
-
-            position: fixed !important;
-
-            top: 0 !important;
-            left: 0 !important;
-
-            width: 100vw !important;
-
-            height: 100vh !important;
-            height: 100dvh !important;
-
-            min-width: 0 !important;
-            min-height: 0 !important;
-
-            max-width: none !important;
-            max-height: none !important;
-
-            margin: 0 !important;
-            padding: 0 !important;
-
-            transform: none !important;
-            aspect-ratio: auto !important;
-
-            overflow: hidden;
-
-            background: #000000;
-        }
-
-        #unity-canvas,
-        #unity-canvas.unity-mobile {
-
-            position: absolute !important;
-
-            top: 0 !important;
-            left: 0 !important;
-
-            width: 100% !important;
-            height: 100% !important;
-
-            min-width: 0 !important;
-            min-height: 0 !important;
-
-            max-width: none !important;
-            max-height: none !important;
-
-            margin: 0 !important;
-            padding: 0 !important;
-
-            transform: none !important;
-            aspect-ratio: auto !important;
-
-            object-fit: fill !important;
-
-            display: block !important;
-
-            background: #000000;
-
-            touch-action: none;
-
-            outline: none;
-
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        #unity-loading-bar {
-
-            position: absolute !important;
-
-            top: 50% !important;
-            left: 50% !important;
-
-            transform: translate(-50%, -50%) !important;
-
-            display: none;
-
-            pointer-events: none;
-
-            z-index: 10;
-        }
-
-        #unity-footer {
-
-            display: none !important;
-        }
-
-        #unity-warning {
-
-            position: absolute !important;
-
-            top: 10px !important;
-            left: 50% !important;
-
-            transform: translateX(-50%) !important;
-
-            width: max-content;
-
-            max-width: 90%;
-            max-height: 90%;
-
-            padding: 10px;
-
-            overflow: auto;
-            overflow-wrap: anywhere;
-
-            background: white;
-
-            display: none;
-
-            z-index: 100;
-        }
-
-    </style>
-
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  <!-- HOUJU-SCREEN:BEGIN -->
+<link rel="stylesheet" href="TemplateData/houju-screen.css">
+<script defer src="TemplateData/houju-screen.js"></script>
+<!-- HOUJU-SCREEN:END -->
 </head>
-
-<body>
-
+  <body>
     <div id="unity-container" class="unity-desktop">
-
-        <canvas id="unity-canvas"
-                width="1080"
-                height="1920"
-                tabindex="-1">
-        </canvas>
-
-        <div id="unity-loading-bar">
-
-            <div id="unity-logo"></div>
-
-            <div id="unity-progress-bar-empty">
-
-                <div id="unity-progress-bar-full"></div>
-
-            </div>
-
+      <canvas id="unity-canvas" width=1920 height=1080 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
         </div>
-
-        <div id="unity-warning"></div>
-
-        <div id="unity-footer">
-
-            <div id="unity-logo-title-footer"></div>
-
-            <div id="unity-fullscreen-button"></div>
-
-            <div id="unity-build-title">
-                さるたび～宝珠を求めて～
-            </div>
-
-        </div>
-
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">さるたび～宝珠を求めて～</div>
+      </div>
     </div>
-
     <script>
+      var canvas = document.querySelector("#unity-canvas");
 
-        const container =
-            document.querySelector("#unity-container");
-
-        var canvas =
-            document.querySelector("#unity-canvas");
-
-        const loadingBar =
-            document.querySelector("#unity-loading-bar");
-
-        const progressBarFull =
-            document.querySelector("#unity-progress-bar-full");
-
-        const warningBanner =
-            document.querySelector("#unity-warning");
-
-
-        // エラー・警告表示
-
-        function unityShowBanner(msg, type) {
-
-            const div = document.createElement("div");
-
-            div.textContent = String(msg);
-
-            div.style.padding = "10px";
-            div.style.color = "#000000";
-
-            warningBanner.appendChild(div);
-
-            warningBanner.style.display = "block";
-
-            if (type === "error") {
-
-                div.style.background = "#ff6666";
-
-            } else {
-
-                div.style.background = "#ffff66";
-
-                setTimeout(() => {
-
-                    div.remove();
-
-                    warningBanner.style.display =
-                        warningBanner.children.length
-                        ? "block"
-                        : "none";
-
-                }, 5000);
-
-            }
-
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      // Modify or remove this function to customize the visually presented
+      // way that non-critical warnings and error messages are presented to the
+      // user.
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
         }
-
-
-        // スマホ・タブレット判定
-
-        const isMobile =
-            /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-            (
-                navigator.platform === "MacIntel" &&
-                navigator.maxTouchPoints > 1
-            );
-
-        container.className =
-            isMobile ? "unity-mobile" : "unity-desktop";
-
-        if (isMobile) {
-
-            canvas.className = "unity-mobile";
-
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
         }
-
-
-        // ブラウザ表示領域の自動調整
-
-        function resizeUnityGame() {
-
-            const viewport = window.visualViewport;
-
-            const width = Math.max(
-                1,
-                Math.floor(
-                    viewport
-                    ? viewport.width
-                    : window.innerWidth
-                )
-            );
-
-            const height = Math.max(
-                1,
-                Math.floor(
-                    viewport
-                    ? viewport.height
-                    : window.innerHeight
-                )
-            );
-
-
-            // 外側の表示領域
-
-            container.style.setProperty(
-                "width",
-                width + "px",
-                "important"
-            );
-
-            container.style.setProperty(
-                "height",
-                height + "px",
-                "important"
-            );
-
-            container.style.setProperty(
-                "transform",
-                "none",
-                "important"
-            );
-
-
-            // Canvasの縦横自動拡張
-
-            canvas.style.setProperty(
-                "width",
-                "100%",
-                "important"
-            );
-
-            canvas.style.setProperty(
-                "height",
-                "100%",
-                "important"
-            );
-
-            canvas.style.setProperty(
-                "transform",
-                "none",
-                "important"
-            );
-
-        }
-
-
-        // ブラウザサイズ変更
-
-        window.addEventListener(
-            "resize",
-            resizeUnityGame
-        );
-
-
-        // 端末の向き変更
-
-        window.addEventListener(
-            "orientationchange",
-            () => {
-
-                resizeUnityGame();
-
-                setTimeout(resizeUnityGame, 100);
-                setTimeout(resizeUnityGame, 300);
-                setTimeout(resizeUnityGame, 600);
-
-            }
-        );
-
-
-        // ページ表示時の再調整
-
-        window.addEventListener(
-            "pageshow",
-            resizeUnityGame
-        );
-
-        window.addEventListener(
-            "load",
-            resizeUnityGame
-        );
-
-
-        // フルスクリーン変更
-
-        document.addEventListener(
-            "fullscreenchange",
-            resizeUnityGame
-        );
-
-
-        // スマホのアドレスバー表示変更
-
-        if (window.visualViewport) {
-
-            window.visualViewport.addEventListener(
-                "resize",
-                resizeUnityGame
-            );
-
-        }
-
-
-        // 初期画面調整
-
-        resizeUnityGame();
-
-
-        // Unityビルド設定
-
-        var buildUrl = "Build";
-
-        var loaderUrl =
-            buildUrl + "/unitybuild.loader.js";
-
-        var config = {
-
-            arguments: [],
-
-            dataUrl:
-                buildUrl + "/unitybuild.data.unityweb",
-
-            frameworkUrl:
-                buildUrl + "/unitybuild.framework.js.unityweb",
-
-            codeUrl:
-                buildUrl + "/unitybuild.wasm.unityweb",
-
-            streamingAssetsUrl: "StreamingAssets",
-
-            fullscreenElementID: "unity-container",
-
-            companyName: "DefaultCompany",
-
-            productName: "さるたび～宝珠を求めて～",
-
-            productVersion: "1.0",
-
-            showBanner: unityShowBanner,
-
-            matchWebGLToCanvasSize: true
-
-        };
-
-
-        // ローディング表示
-
-        loadingBar.style.display = "block";
-
-
-        // Unity起動
-
-        var script = document.createElement("script");
-
-        script.src = loaderUrl;
-
-
-        script.onload = () => {
-
-            if (typeof createUnityInstance !== "function") {
-
-                loadingBar.style.display = "none";
-
-                unityShowBanner(
-                    "Unityの起動処理が見つかりません。Buildフォルダーを確認してください。",
-                    "error"
-                );
-
-                return;
-
-            }
-
-            createUnityInstance(
-
-                canvas,
-
-                config,
-
-                (progress) => {
-
-                    progressBarFull.style.width =
-                        (100 * progress) + "%";
-
-                }
-
-            ).then((unityInstance) => {
-
-                loadingBar.style.display = "none";
-
-                resizeUnityGame();
-
-                document.querySelector(
-                    "#unity-fullscreen-button"
-                ).onclick = () => {
-
-                    unityInstance.SetFullscreen(1);
-
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/unitybuild.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/unitybuild.data.unityweb",
+        frameworkUrl: buildUrl + "/unitybuild.framework.js.unityweb",
+        codeUrl: buildUrl + "/unitybuild.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "さるたび～宝珠を求めて～",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+        // errorHandler: function(err, url, line) {
+        //    alert("error " + err + " occurred at line " + line);
+        //    // Return 'true' if you handled this error and don't want Unity
+        //    // to process it further, 'false' otherwise.
+        //    return true;
+        // },
+      };
+
+      // By default, Unity keeps WebGL canvas render target size matched with
+      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+      // Set this to false if you want to decouple this synchronization from
+      // happening inside the engine, and you would instead like to size up
+      // the canvas DOM size and WebGL render target sizes yourself.
+      // config.matchWebGLToCanvasSize = false;
+
+      // If you would like all file writes inside Unity Application.persistentDataPath
+      // directory to automatically persist so that the contents are remembered when
+      // the user revisits the site the next time, uncomment the following line:
+      // config.autoSyncPersistentDataPath = true;
+      // This autosyncing is currently not the default behavior to avoid regressing
+      // existing user projects that might rely on the earlier manual
+      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+      // expected to change.
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style: fill the whole browser client area with the game canvas:
+
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+
+
+      } else {
+        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+        canvas.style.width = "1920px";
+        canvas.style.height = "1080px";
+      }
+
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+              }).then((unityInstance) => {
+                document.querySelector("#unity-loading-bar").style.display = "none";
+                document.querySelector("#unity-fullscreen-button").onclick = () => {
+                  unityInstance.SetFullscreen(1);
                 };
 
-            }).catch((message) => {
+              }).catch((message) => {
+                alert(message);
+              });
+            };
 
-                loadingBar.style.display = "none";
-
-                unityShowBanner(
-                    "Unity起動エラー：" + String(message),
-                    "error"
-                );
-
-            });
-
-        };
-
-
-        // Build読み込みエラー
-
-        script.onerror = () => {
-
-            loadingBar.style.display = "none";
-
-            unityShowBanner(
-                "ゲームの読み込みに失敗しました。読み込み先：" + loaderUrl,
-                "error"
-            );
-
-        };
-
-
-        document.body.appendChild(script);
+      document.body.appendChild(script);
 
     </script>
-
-</body>
+  </body>
 </html>
